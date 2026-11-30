@@ -1,0 +1,51 @@
+% Compilación local con formato IEEE emulado (dos columnas, Times, márgenes IEEE).
+% Para la plantilla oficial IEEEtran use main_ieeetran.tex (p. ej., en Overleaf).
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{babel}
+\babelprovide[import,main]{spanish}
+\usepackage{mathptmx}
+\usepackage[letterpaper,top=0.75in,bottom=1in,left=0.625in,right=0.625in,columnsep=0.25in]{geometry}
+\usepackage{graphicx,booktabs,tabularx,amsmath,enumitem,microtype,cite}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings,xcolor,array}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\lstset{basicstyle=\ttfamily\scriptsize,columns=fullflexible,keepspaces=true,frame=single,framerule=0.4pt,rulecolor=\color{gray},backgroundcolor=\color[gray]{0.97},keywordstyle=\bfseries,commentstyle=\itshape\color{gray},xleftmargin=2pt,xrightmargin=2pt,aboveskip=4pt,belowskip=4pt,upquote=true,showstringspaces=false,literate={ó}{{\'o}}1 {á}{{\'a}}1}
+\usepackage{titlesec}
+\usepackage[font=footnotesize,labelsep=period]{caption}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\titleformat{\section}{\centering\normalsize\scshape}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.2ex plus .5ex}{0.8ex}
+\titlespacing*{\subsection}{0pt}{1ex plus .3ex}{0.5ex}
+\renewcommand{\thetable}{\Roman{table}}
+\addto\captionsspanish{\renewcommand{\tablename}{TABLA}\renewcommand{\figurename}{Fig.}}
+\captionsetup[table]{justification=centering,labelsep=newline,font={footnotesize,sc}}
+\setlength{\parindent}{1em}
+\graphicspath{{../}{./}}
+\pagestyle{plain}
+\begin{document}
+\twocolumn[
+\begin{center}
+{\LARGE Diseño de una Línea de Productos de Software\\para Plataformas Educativas: EduLínea\par}
+\vspace{1.2em}
+{\normalsize
+\begin{tabular}{ccc}
+Mateo Sebastián Rocha Pupiales & [Integrante 2] & [Integrante 3] \\
+\footnotesize Carrera de Software, FICA & \footnotesize Carrera de Software, FICA & \footnotesize Carrera de Software, FICA \\
+\footnotesize Universidad Técnica del Norte & \footnotesize Universidad Técnica del Norte & \footnotesize Universidad Técnica del Norte \\
+\footnotesize Ibarra, Ecuador & \footnotesize Ibarra, Ecuador & \footnotesize Ibarra, Ecuador \\
+\footnotesize [correo]@utn.edu.ec & \footnotesize [correo]@utn.edu.ec & \footnotesize [correo]@utn.edu.ec
+\end{tabular}}
+\vspace{1.5em}
+\end{center}
+]
+\noindent\textbf{\textit{Resumen}---Este artículo presenta el diseño de EduLínea, una línea de productos de software (LPS) para plataformas de aprendizaje (LMS) orientada a colegios, universidades, academias en línea y empresas. A partir de un análisis de commonality/variability se identificaron 10 características comunes y 14 puntos de variación, formalizados en un modelo de características FODA de 54 características y 8 restricciones transversales, construido en FeatureIDE. El análisis automático del modelo confirmó la ausencia de dead features y false-optional features. Se propone una arquitectura de referencia en el nivel 2 del modelo C4 que acomoda cada punto de variación mediante mecanismos como Strategy, Adapter, inyección de dependencias condicional, feature toggles y perfiles de despliegue. Se derivan tres configuraciones válidas de producto, se documenta el configuration knowledge de diez características y se estima, con el modelo de costos de Clements y Northrop, un punto de equilibrio de 2,11 productos en el escenario base.}
+
+\vspace{0.5em}
+\noindent\textbf{\textit{Palabras clave}---líneas de productos de software, modelo de características, FODA, FeatureIDE, arquitectura de referencia, LMS.}
+
+\input{body}
+\end{document}

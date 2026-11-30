@@ -1,0 +1,64 @@
+digraph C4 {
+  rankdir=TB; newrank=true; compound=true; nodesep=0.3; ranksep=0.5;
+  fontname="Helvetica"; node [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", penwidth=1.2];
+  edge [fontname="Helvetica", fontsize=8, color="#666666", fontcolor="#444444", arrowsize=0.6];
+
+  // Personas
+  subgraph cluster_people { style=invis;
+    est  [label=<<b>Estudiante</b><br/><font point-size="8">[Persona]</font>>, shape=box, fillcolor="#08427b", fontcolor="white"];
+    doc  [label=<<b>Docente / Instructor</b><br/><font point-size="8">[Persona]</font>>, fillcolor="#08427b", fontcolor="white"];
+    adm  [label=<<b>Administrador del tenant</b><br/><font point-size="8">[Persona]</font>>, fillcolor="#08427b", fontcolor="white"];
+    rep  [label=<<b>Representante</b><br/><font point-size="8">[Persona] VP: PortalPadres</font>>, fillcolor="#08427b", fontcolor="white", style="rounded,filled,dashed", color="#e67e22", penwidth=2];
+  }
+
+  subgraph cluster_sys {
+    label=<<b>Plataforma EduLínea</b> [Sistema de software — núcleo + variantes]>; labeljust=l; style="dashed,rounded"; color="#444444"; fontsize=11;
+
+    web  [label=<<b>Aplicación Web</b><br/><font point-size="8">[Angular SPA]</font><br/><font point-size="8">UI por módulos; menús según<br/>features activas (feature flags)</font>>, fillcolor="#438dd5", fontcolor="white"];
+    mob  [label=<<b>App Móvil</b><br/><font point-size="8">[Flutter — flavors]</font><br/><font point-size="8">VP AppMovil · build flavor</font>>, fillcolor="#438dd5", fontcolor="white", style="rounded,filled,dashed", color="#e67e22", penwidth=2];
+    gw   [label=<<b>API Gateway</b><br/><font point-size="8">[Spring Cloud Gateway]</font><br/><font point-size="8">Ruteo, JWT; TenantResolver<br/>solo en perfil CloudSaaS</font>>, fillcolor="#438dd5", fontcolor="white"];
+
+    core [label=<<b>Core LMS API</b><br/><font point-size="8">[Spring Boot — monolito modular]</font><br/><font point-size="8">Usuarios · Cursos · Evaluación · Calificaciones<br/>VP Autenticación: Strategy + DI<br/>VP Evaluación: Strategy (GradingStrategy)<br/>VP Contenidos: Plugin registry (SCORM)<br/>VP Seguimiento/Gamificación: feature toggle</font>>, fillcolor="#438dd5", fontcolor="white"];
+
+    noti [label=<<b>Servicio de Notificaciones</b><br/><font point-size="8">[Spring Boot]</font><br/><font point-size="8">VP canal: Strategy + Adapter<br/>(Email · Push · SMS)</font>>, fillcolor="#438dd5", fontcolor="white"];
+    pay  [label=<<b>Servicio de Pagos</b><br/><font point-size="8">[Spring Boot]</font><br/><font point-size="8">VP Monetización · despliegue opcional<br/>PaymentGateway: Adapter</font>>, fillcolor="#438dd5", fontcolor="white", style="rounded,filled,dashed", color="#e67e22", penwidth=2];
+    ana  [label=<<b>Servicio de Analítica</b><br/><font point-size="8">[Python FastAPI]</font><br/><font point-size="8">VP Analítica · perfil de despliegue</font>>, fillcolor="#438dd5", fontcolor="white", style="rounded,filled,dashed", color="#e67e22", penwidth=2];
+    integ[label=<<b>Servicio de Integración</b><br/><font point-size="8">[Spring Boot]</font><br/><font point-size="8">VP Integraciones · Adapter<br/>(@ConditionalOnProperty)</font>>, fillcolor="#438dd5", fontcolor="white", style="rounded,filled,dashed", color="#e67e22", penwidth=2];
+    live [label=<<b>Módulo Clases en Vivo y Certificados</b><br/><font point-size="8">[Spring Boot — plugin]</font><br/><font point-size="8">VP ClasesEnVivo: Adapter XOR por configuración<br/>VP Certificados: Strategy (PDF / Verificable)</font>>, fillcolor="#438dd5", fontcolor="white", style="rounded,filled,dashed", color="#e67e22", penwidth=2];
+
+    db   [label=<<b>Base de datos</b><br/><font point-size="8">[PostgreSQL]</font><br/><font point-size="8">Schema por tenant (CloudSaaS)<br/>o única (OnPremise)</font>>, shape=cylinder, fillcolor="#438dd5", fontcolor="white", style="filled"];
+    obj  [label=<<b>Almacén de objetos</b><br/><font point-size="8">[MinIO / S3]</font><br/><font point-size="8">Videos, documentos, SCORM</font>>, shape=cylinder, fillcolor="#438dd5", fontcolor="white", style="filled"];
+    mq   [label=<<b>Broker de eventos</b><br/><font point-size="8">[RabbitMQ]</font><br/><font point-size="8">Eventos de dominio</font>>, shape=cds, fillcolor="#438dd5", fontcolor="white", style="filled"];
+  }
+
+  // Sistemas externos
+  idp   [label=<<b>Proveedor de identidad</b><br/><font point-size="8">[Externo] LDAP/SAML · Google/Microsoft</font>>, fillcolor="#999999", fontcolor="white"];
+  pgw   [label=<<b>Pasarelas de pago</b><br/><font point-size="8">[Externo] PayPhone · PayPal</font>>, fillcolor="#999999", fontcolor="white"];
+  msg   [label=<<b>Mensajería externa</b><br/><font point-size="8">[Externo] SMTP · Firebase FCM · SMS</font>>, fillcolor="#999999", fontcolor="white"];
+  video [label=<<b>Videoconferencia</b><br/><font point-size="8">[Externo] Zoom · Google Meet · Jitsi</font>>, fillcolor="#999999", fontcolor="white"];
+  sis   [label=<<b>SIS / RRHH institucional</b><br/><font point-size="8">[Externo]</font>>, fillcolor="#999999", fontcolor="white"];
+
+  {rank=same; est; doc; adm; rep;}
+  {rank=same; web; mob;}
+  {rank=same; core; pay; live;}
+  {rank=same; noti; ana; integ;}
+  {rank=same; db; obj; mq;}
+  {rank=same; idp; pgw; msg; video; sis;}
+
+  est -> web [label="usa"]; est -> mob [label="usa"]; doc -> web; adm -> web; rep -> mob [label="consulta", style=dashed];
+  web -> gw [label="HTTPS/JSON"]; mob -> gw [label="HTTPS/JSON"];
+  gw -> core [label="REST"]; gw -> pay [style=dashed]; gw -> ana [style=dashed]; gw -> live [style=dashed];
+  core -> db [label="JPA"]; core -> obj [label="S3 API"]; core -> mq [label="publica eventos"];
+  mq -> noti [label="consume"]; mq -> ana [style=dashed, label="consume"]; mq -> integ [style=dashed]; pay -> mq [style=dashed];
+  live -> db [style=dashed];
+  core -> idp [label="OIDC/SAML/LDAP"];
+  pay -> pgw [label="HTTPS", style=dashed]; noti -> msg [label="SMTP/HTTPS"]; live -> video [label="API", style=dashed]; integ -> sis [label="REST/SOAP", style=dashed];
+
+  legend [shape=plaintext, style="", label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+   <tr><td bgcolor="#438dd5"><font color="white" point-size="8">Contenedor del núcleo (común)</font></td></tr>
+   <tr><td bgcolor="#438dd5" color="#e67e22" border="2" style="dashed"><font color="white" point-size="8">Contenedor variable (VP)</font></td></tr>
+   <tr><td bgcolor="#999999"><font color="white" point-size="8">Sistema externo</font></td></tr>
+   <tr><td><font point-size="8">Línea punteada = relación presente solo si la feature está activa</font></td></tr></table>>];
+  {rank=same; legend; est;}
+  db -> idp [style=invis]; mq -> msg [style=invis]; obj -> pgw [style=invis]; db -> video [style=invis]; mq -> sis [style=invis];
+}

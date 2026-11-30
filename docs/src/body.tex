@@ -1,0 +1,430 @@
+% ===================================================================
+% Cuerpo del informe (compartido por main.tex y main_ieeetran.tex)
+% ===================================================================
+
+\section{Introducción}
+
+Las instituciones educativas de la región norte del Ecuador ---unidades educativas, universidades, empresas que capacitan a su personal y emprendedores que venden cursos en línea--- necesitan plataformas de aprendizaje (LMS) que, en esencia, resuelven el mismo problema: gestionar cursos, contenidos, evaluaciones y calificaciones. Sin embargo, cada segmento exige capacidades particulares: un colegio necesita control de asistencia y comunicación con los representantes; una universidad, inicio de sesión institucional e integración con su sistema académico; una academia en línea, pasarelas de pago y certificados verificables.
+
+Construir un LMS distinto para cada cliente multiplica el costo y el esfuerzo de mantenimiento. La Ingeniería de Líneas de Productos de Software (LPS) propone, en cambio, desarrollar una vez un conjunto de activos reutilizables (\emph{core assets}) y derivar de él productos concretos mediante la gestión explícita de la variabilidad \cite{clements2002,pohl2005,apel2013}.
+
+Este trabajo diseña la LPS \textbf{EduLínea}, una familia de plataformas LMS. Se presenta: (i) la selección y justificación del dominio; (ii) el análisis de \emph{commonality/variability}; (iii) el modelo de características en notación FODA, construido y validado con FeatureIDE; (iv) la arquitectura de referencia en el nivel 2 del modelo C4, con el mecanismo de variación de cada punto de variación; (v) tres configuraciones válidas de producto; (vi) el \emph{configuration knowledge}; y (vii) un análisis económico del retorno de la inversión. Los artefactos se publican en un repositorio con las carpetas \texttt{/feature-model}, \texttt{/architecture}, \texttt{/configs} y \texttt{/docs}.
+
+\section{Marco conceptual}
+
+\textbf{Línea de productos de software.} Conjunto de sistemas intensivos en software que comparten un conjunto gestionado de características, satisfacen las necesidades de un segmento de mercado y se desarrollan a partir de un conjunto común de activos de manera planificada \cite{clements2002}. Se distinguen dos procesos: la ingeniería de dominio, que construye la plataforma reutilizable, y la ingeniería de aplicación, que deriva cada producto \cite{pohl2005}.
+
+\textbf{Modelo de características (FODA).} El \emph{Feature-Oriented Domain Analysis} \cite{kang1990} representa la variabilidad como un árbol de características con relaciones \emph{mandatory}, \emph{optional}, grupos \emph{OR} (uno o más hijos) y \emph{XOR/alternative} (exactamente uno), complementado con restricciones transversales (\emph{cross-tree constraints}) de tipo \emph{requires} y \emph{excludes}. El análisis automático de estos modelos permite detectar modelos vacíos, \emph{dead features} y \emph{false-optional features} \cite{benavides2010}. En este trabajo se usa FeatureIDE \cite{thum2014}.
+
+\textbf{Arquitectura de referencia y C4.} La arquitectura de referencia de una LPS describe la estructura común de todos los productos y los puntos donde se acomoda la variabilidad. Se documenta con el nivel 2 (contenedores) del modelo C4 \cite{brown2018}.
+
+\textbf{Configuration knowledge.} Es el mapeo entre características del espacio del problema y artefactos del espacio de la solución: qué componentes, archivos de configuración o código se incluyen, excluyen o modifican cuando una característica está activa \cite{czarnecki2000}.
+
+\section{Metodología}
+
+El trabajo siguió las actividades de la ingeniería de dominio propuestas por Pohl et al. \cite{pohl2005}, adaptadas al alcance de un diseño (sin implementación completa):
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item \emph{Alcance del dominio}: se definieron los segmentos de mercado y los cuatro productos del portafolio, y se descartaron funciones fuera de alcance (p.~ej., gestión financiera institucional).
+\item \emph{Análisis C/V}: se revisaron las funciones de los LMS que el equipo usa como estudiantes y se contrastaron con las necesidades de cada segmento. Una función se clasificó como común si los cuatro productos la necesitan, y como variable si al menos uno puede prescindir de ella o necesita una variante distinta.
+\item \emph{Modelado de características}: los resultados del análisis C/V se tradujeron a un árbol FODA. Los agrupadores se modelaron como características abstractas y se buscó que cada característica concreta corresponda a un artefacto implementable.
+\item \emph{Restricciones y validación}: se agregaron las dependencias entre ramas y se ejecutó el análisis automático, iterando hasta eliminar características muertas o falsamente opcionales.
+\item \emph{Arquitectura de referencia}: se definieron los contenedores del núcleo y, para cada punto de variación, el contenedor que lo acomoda, el mecanismo y el tiempo de ligadura.
+\item \emph{Derivación y economía}: se configuraron los productos, se trazó el \emph{configuration knowledge} y se estimó el retorno de la inversión.
+\end{enumerate}
+
+En la tercera actividad se tomaron dos decisiones de diseño. La primera fue no modelar como características las variaciones puramente estéticas (logotipo, colores), porque se resuelven con parámetros de configuración y no cambian la arquitectura. La segunda fue preferir grupos OR sobre varias características opcionales independientes cuando el producto necesita al menos una variante, como ocurre con la autenticación o los canales de notificación. Así, el árbol mismo garantiza esa regla sin recurrir a restricciones adicionales.
+
+\section{Selección del dominio}
+
+Se eligió el dominio de \textbf{plataformas educativas (LMS)} por tres razones. Primero, el dominio tiene un núcleo funcional estable y bien comprendido (cursos, matrícula, evaluación, calificaciones) que justifica la inversión en activos comunes. Segundo, presenta variabilidad real y comercialmente significativa entre segmentos de clientes, lo que permite modelar puntos de variación con casos de negocio concretos. Tercero, el equipo conoce el dominio de primera mano como usuario de aulas virtuales universitarias, lo que reduce el riesgo de modelar características irreales. El portafolio de EduLínea se compone de los cuatro productos de la Tabla~\ref{tab:productos}.
+
+\begin{table}[!t]
+\centering
+\caption{Portafolio de productos de la LPS EduLínea}
+\label{tab:productos}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.55cm}Y@{}}
+\toprule
+\textbf{Producto} & \textbf{Mercado objetivo y necesidad principal} \\
+\midrule
+EduEscuela & Unidades educativas (colegios) fiscales y particulares. Seguimiento de asistencia, comunicación con representantes, uso desde el celular. \\
+EduU & Universidades e institutos superiores. Inicio de sesión institucional, integración con el sistema académico, rúbricas, SCORM, datos alojados en la institución. \\
+EduCursos & Academias y emprendedores que venden cursos en línea. Cobro con tarjeta, suscripciones, certificados verificables, gamificación. \\
+EduCorp & Empresas que capacitan a su personal. SSO corporativo, integración con talento humano, analítica de cumplimiento. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Análisis de commonality/variability}
+
+El análisis C/V identificó \textbf{10 características comunes} (Tabla~\ref{tab:comunes}), presentes en los cuatro productos, y \textbf{14 puntos de variación} (Tabla~\ref{tab:vps}). Cada elemento se justifica con un caso de uso de negocio. Algunas características comunes son a su vez grupos variables: por ejemplo, todo producto autentica usuarios (común), pero el mecanismo concreto varía (punto de variación).
+
+\begin{table}[!t]
+\centering
+\caption{Características comunes (commonality)}
+\label{tab:comunes}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.0cm}Y@{}}
+\toprule
+\textbf{Característica} & \textbf{Caso de uso de negocio} \\
+\midrule
+Gestión de usuarios & Registrar estudiantes, docentes y administradores de cada cliente. \\
+Autenticación & Todo usuario inicia sesión antes de acceder a sus cursos. \\
+Roles (RBAC) & Un docente edita su curso; un estudiante solo lo consume. \\
+Gestión de cursos & Crear el curso “Matemática 8.º” o “Inducción de seguridad”. \\
+Matrícula & Inscribir a un estudiante en los cursos de su período. \\
+Contenidos & Publicar al menos un tipo de recurso de aprendizaje. \\
+Evaluación & Aplicar al menos un instrumento para medir el aprendizaje. \\
+Calificaciones & Consolidar notas para el boletín o el reporte de aprobación. \\
+Notificaciones & Avisar de una nueva tarea o de una fecha de entrega. \\
+Reportes básicos & El docente consulta el avance y las notas de su curso. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table*}[!t]
+\centering
+\caption{Puntos de variación identificados}
+\label{tab:vps}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{0.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{4.3cm}Y@{}}
+\toprule
+\textbf{VP} & \textbf{Punto de variación} & \textbf{Variantes} & \textbf{Caso de uso de negocio} \\
+\midrule
+VP1 & Mecanismo de autenticación & Credenciales locales, SSO, login social (OR) & La universidad exige su directorio institucional; la academia permite entrar con Google. \\
+VP2 & Tipos de contenido & Documentos, video, SCORM (OR) & Una empresa reutiliza paquetes SCORM comprados a terceros. \\
+VP3 & Instrumentos de evaluación & Cuestionarios, tareas, rúbricas (OR) & La universidad evalúa proyectos con rúbricas; la academia, con cuestionarios automáticos. \\
+VP4 & Canal de notificación & Email, push, SMS (OR) & El colegio notifica inasistencias por SMS a representantes sin datos móviles. \\
+VP5 & Comunicación & Foros, mensajería directa (opcionales) & La universidad abre foros de discusión por curso. \\
+VP6 & Analítica de aprendizaje & Tableros y learning analytics (opcional) & La empresa demuestra a auditoría el cumplimiento de capacitaciones obligatorias. \\
+VP7 & Seguimiento académico & Control de asistencia, portal de padres (OR) & El colegio reporta la asistencia diaria al representante. \\
+VP8 & Gamificación & Insignias, ranking (OR) & La academia aumenta la retención con puntos y tabla de posiciones. \\
+VP9 & Clases en vivo & Zoom, Google Meet, Jitsi (XOR) & Cada cliente ya tiene contratado un único proveedor de videoconferencia. \\
+VP10 & Certificados & PDF simple, verificable con QR (XOR) & Un empleador valida en línea el certificado de un egresado de EduCursos. \\
+VP11 & Monetización & Pasarelas PayPhone/PayPal, suscripciones, cupones & La academia cobra cursos con tarjeta local o internacional. \\
+VP12 & Integraciones & Sistema académico (SIS), talento humano (OR) & La universidad sincroniza matrículas desde su sistema académico. \\
+VP13 & App móvil & Aplicación Android/iOS (opcional) & Los representantes consultan notas desde el celular. \\
+VP14 & Modelo de despliegue & Cloud SaaS multi-tenant, on-premise (XOR) & La universidad debe mantener los datos de estudiantes en su propio centro de datos. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Modelo de características}
+
+El modelo de la Fig.~\ref{fig:fm} se construyó en FeatureIDE (\texttt{feature-model/model.xml}). Tiene \textbf{54 características}: 17 abstractas, que estructuran el árbol, y 37 concretas, que corresponden a artefactos implementables. Se usan los cuatro tipos de relación: \emph{mandatory} (p.~ej., \texttt{Calificaciones}), \emph{optional} (p.~ej., \texttt{AppMovil}), grupos \emph{OR} (p.~ej., \texttt{Contenidos}) y grupos \emph{XOR} (p.~ej., \texttt{Despliegue} y \texttt{ClasesEnVivo}).
+
+\begin{figure*}[p]
+\centering
+\includegraphics[height=0.86\textheight,keepaspectratio]{figuras/feature-model.pdf}
+\caption{Modelo de características de EduLínea en notación FODA. Círculo relleno: \emph{mandatory}; círculo vacío: \emph{optional}; [OR]: uno o más hijos; [XOR]: exactamente un hijo. Las cajas punteadas son características abstractas. Las restricciones transversales C1--C8 se listan en la Tabla~\ref{tab:ctc}.}
+\label{fig:fm}
+\end{figure*}
+
+\subsection{Restricciones transversales}
+
+Se definieron ocho restricciones (Tabla~\ref{tab:ctc}), todas justificadas por razones técnicas o de negocio. Se escriben con la sintaxis del editor de restricciones de FeatureIDE.
+
+\begin{table*}[!t]
+\centering
+\caption{Restricciones transversales (cross-tree constraints)}
+\label{tab:ctc}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{0.5cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{1.6cm}Y@{}}
+\toprule
+\textbf{ID} & \textbf{Expresión (FeatureIDE)} & \textbf{Tipo} & \textbf{Justificación} \\
+\midrule
+C1 & \texttt{PortalPadres implies ControlAsistencia} & requires & El portal existe para informar la asistencia; sin ese registro no tiene datos que mostrar. \\
+C2 & \texttt{IntegracionSIS implies SSO} & requires & La sincronización con el sistema académico identifica a los usuarios con la misma cuenta institucional. \\
+C3 & \texttt{IntegracionRRHH implies SSO} & requires & El sistema de talento humano y el LMS comparten el directorio corporativo. \\
+C4 & \texttt{Monetizacion implies CredencialesLocales} & requires & Los compradores son externos y deben poder registrarse por sí mismos. \\
+C5 & \texttt{OnPremise implies not Monetizacion} & excludes & Decisión de negocio: la venta de cursos solo se ofrece en la nube, donde EduLínea opera la conciliación de pagos. \\
+C6 & \texttt{CertificadoVerificable implies CloudSaaS} & requires & La validación pública por QR necesita un servicio expuesto a internet y operado por EduLínea. \\
+C7 & \texttt{Push iff AppMovil} & requires (bidireccional) & Las notificaciones push solo llegan a la app móvil, y la app sin push pierde su principal valor. \\
+C8 & \texttt{Ranking implies Cuestionarios} & requires & Los puntos del ranking se calculan a partir de evaluaciones calificadas automáticamente. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Validación del modelo}
+
+El modelo se validó con FeatureIDE y, de forma independiente, con un script que construye un diagrama de decisión binario (BDD) a partir de \texttt{model.xml} y aplica las operaciones de análisis automático descritas en \cite{benavides2010}. La Tabla~\ref{tab:valid} resume los resultados. El modelo no es vacío, no tiene \emph{dead features} ni \emph{false-optional features}, y las 14 características núcleo coinciden con las comunes del análisis C/V más sus agrupadores. Las restricciones transversales reducen el espacio de configuraciones de aproximadamente $7{,}67\times10^{8}$ a $4{,}71\times10^{7}$: eliminan el 93,9\,\% de las combinaciones que el árbol por sí solo admitiría.
+
+\begin{table}[!t]
+\centering
+\caption{Resultados del análisis automático del modelo}
+\label{tab:valid}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}Xr@{}}
+\toprule
+\textbf{Indicador} & \textbf{Valor} \\
+\midrule
+Características (abstractas / concretas) & 54 (17 / 37) \\
+Restricciones transversales & 8 \\
+Modelo vacío (\emph{void}) & No \\
+\emph{Dead features} & 0 \\
+\emph{False-optional features} & 0 \\
+Características núcleo (\emph{core}) & 14 \\
+Configuraciones válidas sin restricciones & 767\,090\,688 \\
+Configuraciones válidas con restricciones & 47\,087\,040 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Arquitectura de referencia}
+
+La Fig.~\ref{fig:c4} presenta la arquitectura de referencia en el nivel 2 del modelo C4. El núcleo común está formado por la aplicación web (Angular), un API Gateway, el \emph{Core LMS API} (monolito modular en Spring Boot con los módulos de usuarios, cursos, evaluación y calificaciones), el servicio de notificaciones, la base de datos PostgreSQL, el almacén de objetos y el broker de eventos. Los contenedores con borde naranja punteado son puntos de variación: solo se despliegan cuando la característica correspondiente está seleccionada. La comunicación por eventos (RabbitMQ) desacopla los servicios opcionales del núcleo. Así, agregar o quitar analítica, integraciones o pagos no obliga a modificar el \emph{Core LMS API}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figuras/c4-containers.pdf}
+\caption{Arquitectura de referencia de EduLínea (C4, nivel 2: contenedores). Los contenedores con borde naranja punteado y las relaciones punteadas existen solo cuando el punto de variación está activo.}
+\label{fig:c4}
+\end{figure*}
+
+La Tabla~\ref{tab:mecanismos} asigna a cada punto de variación su mecanismo de implementación y su tiempo de ligadura (\emph{binding time}). Se combinan mecanismos de patrones de diseño \cite{gamma1994} (Strategy, Adapter, Observer), inyección de dependencias con beans condicionales de Spring, \emph{feature toggles} por tenant y perfiles de construcción o despliegue. Como criterio general, se usó ligadura en tiempo de ejecución para lo que cada cliente activa por sí mismo, y ligadura en despliegue o compilación para lo que implica componentes de infraestructura o dependencias pesadas.
+
+\begin{table*}[!t]
+\centering
+\caption{Mecanismo de variación y tiempo de ligadura por punto de variación}
+\label{tab:mecanismos}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{0.6cm}>{\raggedright\arraybackslash}p{3.0cm}Y>{\raggedright\arraybackslash}p{2.4cm}@{}}
+\toprule
+\textbf{VP} & \textbf{Contenedor} & \textbf{Mecanismo de variación} & \textbf{Binding time} \\
+\midrule
+VP1 & Core LMS API & Strategy + DI: un \texttt{AuthenticationProvider} por variante, registrado con \texttt{@ConditionalOnProperty} & Configuración (arranque) \\
+VP2 & Core LMS API & Plugin: \texttt{ContentHandler} descubierto con \texttt{ServiceLoader}; SCORM empaquetado con el perfil Maven \texttt{-Pscorm} & Compilación \\
+VP3 & Core LMS API & Strategy: \texttt{GradingStrategy} (automática, manual, por rúbrica) elegida por actividad & Ejecución \\
+VP4 & Notificaciones & Strategy + Adapter: un \texttt{NotificationChannel} por canal (SMTP, FCM, SMS) & Configuración \\
+VP5 & Core LMS API & \emph{Feature toggle} por tenant (foros, mensajería) & Ejecución \\
+VP6 & Analítica & Contenedor opcional activado con perfil de \texttt{docker-compose}/Helm; consume eventos del broker & Despliegue \\
+VP7 & Core LMS API & Módulo de asistencia + rol \texttt{REPRESENTANTE}, habilitados por \emph{feature toggle} & Ejecución \\
+VP8 & Core LMS API & Observer: oyentes de eventos de dominio (\texttt{CuestionarioCalificado}) que otorgan insignias o puntos & Ejecución \\
+VP9 & Clases en vivo & Adapter: \texttt{VideoConferenceProvider} con una sola implementación activa (XOR) por propiedad & Configuración \\
+VP10 & Certificados & Strategy: \texttt{CertificateStrategy} (PDF simple / PDF con QR y hash verificable) & Configuración \\
+VP11 & Pagos & Contenedor opcional + Adapter: \texttt{PaymentGateway} por pasarela & Despliegue \\
+VP12 & Integración & Adapter por sistema externo (REST/SOAP), beans condicionales & Despliegue \\
+VP13 & App móvil & \emph{Flavors} de Flutter y job opcional en el pipeline CI & Compilación \\
+VP14 & Gateway / BD & Perfiles Spring (\texttt{cloud}, \texttt{onpremise}); \texttt{TenantResolver} y \emph{schema} por tenant solo en la nube & Despliegue \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Configuraciones de productos}
+
+Se derivaron tres configuraciones del modelo, una por producto con requisitos más contrastantes. Las tres fueron verificadas como válidas en FeatureIDE y con el script de análisis (Tabla~\ref{tab:configs}). Los archivos se encuentran en \texttt{/configs} en formato \texttt{.config} (lista de características concretas) y \texttt{.xml} (formato nativo de FeatureIDE).
+
+\begin{table}[!t]
+\centering
+\caption{Configuraciones de producto (características concretas seleccionadas)}
+\label{tab:configs}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.55cm}YYY@{}}
+\toprule
+\textbf{Grupo} & \textbf{EduEscuela} & \textbf{EduU} & \textbf{EduCursos} \\
+\midrule
+Autenticación & Locales & SSO & Locales, Social \\
+Contenidos & Doc., Video & Doc., Video, SCORM & Doc., Video \\
+Evaluación & Cuest., Tareas & Cuest., Tareas, Rúbricas & Cuest., Tareas \\
+Notificación & Email, Push, SMS & Email, Push & Email, Push \\
+Comunicación & Mensajería & Foros, Mensajería & Foros \\
+Analítica & -- & Sí & Sí \\
+Seguimiento & Asistencia, Portal padres & -- & -- \\
+Gamificación & Insignias & -- & Insignias, Ranking \\
+Clases en vivo & -- & Google Meet & Zoom \\
+Certificados & -- & PDF & Verificable \\
+Monetización & -- & -- & PayPhone, PayPal, Suscrip., Cupones \\
+Integraciones & -- & SIS & -- \\
+App móvil & Sí & Sí & Sí \\
+Despliegue & Cloud SaaS & On-premise & Cloud SaaS \\
+\midrule
+\textbf{Concretas} & 18 & 21 & 24 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{EduEscuela} (unidades educativas). Prioriza el vínculo con la familia: el portal de padres exige el control de asistencia (C1), y la app móvil viene acompañada de notificaciones push (C7). Se agrega SMS para representantes sin plan de datos. Se despliega en la nube porque los colegios no cuentan con infraestructura propia.
+
+\textbf{EduU} (universidades). Usa SSO institucional, requerido por la integración con el sistema académico (C2). Incluye SCORM y rúbricas para evaluar proyectos. Se instala \emph{on-premise} por las políticas de protección de datos de las instituciones, lo que excluye la monetización (C5) y obliga a usar certificados PDF simples en lugar de verificables (C6).
+
+\textbf{EduCursos} (academias en línea). Es el producto más completo: monetización con dos pasarelas, suscripciones y cupones, que exige credenciales locales para el autorregistro de compradores (C4). Los certificados verificables obligan a desplegar en la nube (C6), y el ranking se alimenta de cuestionarios autocalificados (C8).
+
+El cuarto producto del portafolio, \textbf{EduCorp}, también corresponde a una configuración válida (SSO, SCORM, rúbricas, analítica, integración con talento humano, Jitsi y Cloud SaaS). No se incluye entre los entregables, pero se considera en el análisis económico.
+
+\textbf{Configuraciones inválidas.} Para comprobar que las restricciones funcionan se construyeron cuatro configuraciones que respetan el árbol pero violan una restricción: EduU con venta de cursos \emph{on-premise} (viola C5), EduU con certificados verificables \emph{on-premise} (viola C6), EduEscuela con portal de padres sin asistencia (viola C1) y EduCursos con app móvil sin push (viola C7). Al probarlas en FeatureIDE se observó una diferencia importante entre formatos. En el formato \texttt{.config} solo se listan las características seleccionadas, y las ausentes quedan \emph{indefinidas}, no descartadas. Por eso, en las violaciones de tipo \emph{requires}, la propagación de decisiones de FeatureIDE selecciona automáticamente la característica requerida y completa la configuración como válida. En cambio, las violaciones C5 y C6 enfrentan dos decisiones explícitas (\texttt{OnPremise} contra \texttt{Monetizacion} o \texttt{CloudSaaS}) y FeatureIDE las reporta como \emph{conflicting} incluso en \texttt{.config}. Para C1 y C7 se usa el formato \texttt{.xml}, que registra la deselección manual (\texttt{manual="unselected"}), y la herramienta sí detecta el conflicto. Los cuatro casos se incluyen en \texttt{/configs/invalidas}.
+
+\section{Configuration knowledge}
+
+La Tabla~\ref{tab:ck} documenta, para diez características, qué artefactos del espacio de la solución se incluyen, excluyen o modifican cuando la característica está activa. Este mapeo permite automatizar la derivación de productos: un script de construcción lee el archivo \texttt{.config}, activa los perfiles Maven, Spring y \texttt{docker-compose} correspondientes y genera el \texttt{application.yml} del producto.
+
+\begin{table*}[!t]
+\centering
+\caption{Configuration knowledge: artefactos afectados por cada característica}
+\label{tab:ck}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}YY>{\raggedright\arraybackslash}p{3.0cm}@{}}
+\toprule
+\textbf{Característica} & \textbf{Se incluye} & \textbf{Se modifica} & \textbf{Se excluye} \\
+\midrule
+\texttt{Monetizacion} & Contenedor \texttt{pagos-service}; módulo Angular \texttt{commerce}; tablas \texttt{orden}, \texttt{pago} (migración Flyway) & \texttt{gateway/routes.yml} (ruta \texttt{/api/pagos}); \texttt{docker-compose} (perfil \texttt{monetizacion}) & -- \\
+\texttt{PayPhone} & \texttt{PayPhoneAdapter.java} (implementa \texttt{PaymentGateway}) & \texttt{application-pagos.yml}: \texttt{pagos.payphone.enabled=true}; secretos en el gestor de credenciales & -- \\
+\texttt{SSO} & \texttt{SamlAuthProvider}, \texttt{LdapAuthProvider}; dependencia \texttt{spring-security-saml2} & \texttt{SecurityConfig} (cadena de filtros); pantalla de login con botón institucional & Formulario de autorregistro si no hay \texttt{CredencialesLocales} \\
+\texttt{AppMovil} / \texttt{Push} & Proyecto \texttt{mobile/} (flavor del producto); \texttt{FcmPushChannel}; tabla \texttt{token\_dispositivo} & Pipeline CI (job \texttt{build-apk}); \texttt{notificaciones.canales} & -- \\
+\texttt{PortalPadres} & Rol \texttt{REPRESENTANTE}; módulo Angular \texttt{portal-padres}; endpoints \texttt{/api/representantes} & Datos semilla de roles; menú principal & -- \\
+\texttt{SCORM} & \texttt{ScormContentHandler}; reproductor SCORM en la web & Registro de \texttt{ContentHandler} (\texttt{META-INF/services}); perfil Maven \texttt{-Pscorm} & -- \\
+\texttt{Analitica} & Contenedor \texttt{analytics-service}; cola \texttt{eventos.analitica}; tableros Angular & \texttt{docker-compose} (perfil \texttt{analitica}); rutas del gateway & -- \\
+\texttt{Ranking} & \texttt{RankingService}; oyente de \texttt{CuestionarioCalificadoEvent} & Panel del estudiante (componente de ranking); \emph{toggle} \texttt{gamificacion.ranking} & -- \\
+\texttt{Certificado}\allowbreak\texttt{Verificable} & \texttt{Verifiable}\allowbreak\texttt{Certificate}\allowbreak\texttt{Strategy} (QR + hash); endpoint público \texttt{/verificar/\{codigo\}} & Plantilla PDF del certificado & \texttt{SimplePdf}\allowbreak\texttt{Certificate}\allowbreak\texttt{Strategy} \\
+\texttt{OnPremise} & Instalador \texttt{docker-compose} de un solo inquilino; \texttt{application-onpremise.yml} & Conexión a BD única; respaldo local programado & \texttt{TenantResolver}, Helm chart multi-tenant, \texttt{pagos-service} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Ejemplo de derivación: EduCursos}
+
+Para ilustrar cómo el \emph{configuration knowledge} se materializa en código, se toma el punto de variación VP11. El núcleo define la interfaz \texttt{PaymentGateway}, y cada pasarela es un adaptador que solo se registra como bean cuando su propiedad está activa:
+
+\begin{lstlisting}[language=Java]
+public interface PaymentGateway {
+  String id();
+  PaymentResult charge(Order order);
+}
+
+@Component
+@ConditionalOnProperty(
+  name = "pagos.payphone.enabled",
+  havingValue = "true")
+class PayPhoneAdapter implements PaymentGateway {
+  public String id() { return "payphone"; }
+  public PaymentResult charge(Order o) {
+    /* llamada a la API de PayPhone */
+  }
+}
+\end{lstlisting}
+
+El servicio de pagos recibe por inyección de dependencias la lista de pasarelas activas (\texttt{List<PaymentGateway>}), de modo que agregar una nueva pasarela no modifica el código existente (principio abierto/cerrado). A partir del archivo \texttt{EduCursos.config}, el script de derivación genera el fragmento de configuración del producto:
+
+\begin{lstlisting}[language={}]
+spring.profiles.active: cloud,monetizacion,analitica
+pagos.payphone.enabled: true
+pagos.paypal.enabled: true
+certificados.estrategia: verificable
+clases-en-vivo.proveedor: zoom
+gamificacion: { insignias: true, ranking: true }
+notificaciones.canales: [email, push]
+\end{lstlisting}
+
+Así, los tres productos se generan desde un único repositorio de código. La diferencia entre ellos se reduce a su archivo \texttt{.config} y a los perfiles que este activa.
+
+\section{Análisis económico}
+
+\subsection{Modelo de costos}
+
+Se sigue el razonamiento económico de Clements y Northrop \cite{clements2002}, en su formalización como modelo SIMPLE \cite{bockle2004}. El costo de desarrollar $n$ productos de forma independiente es:
+\begin{equation}
+C_{\text{sin}}(n) = n \cdot C_{\text{prod}},
+\end{equation}
+mientras que con la línea de productos es:
+\begin{equation}
+C_{\text{LPS}}(n) = C_{\text{org}} + C_{\text{cab}} + n\,(C_{\text{unique}} + C_{\text{reuse}}),
+\end{equation}
+donde $C_{\text{org}}$ es el costo de adoptar la LPS en la organización (capacitación, procesos), $C_{\text{cab}}$ el de construir los activos comunes, $C_{\text{unique}}$ el de las partes exclusivas de cada producto y $C_{\text{reuse}}$ el de reutilizar los activos (integrar, configurar y probar). El punto de equilibrio se obtiene igualando ambas expresiones:
+\begin{equation}
+n^{*} = \frac{C_{\text{org}} + C_{\text{cab}}}{C_{\text{prod}} - (C_{\text{unique}} + C_{\text{reuse}})}.
+\end{equation}
+El retorno se mide como $\mathit{ROI}(n) = \bigl(C_{\text{sin}}(n) - C_{\text{LPS}}(n)\bigr)/(C_{\text{org}} + C_{\text{cab}})$.
+
+\subsection{Supuestos}
+
+Se asume un costo cargado de 15~USD/hora por desarrollador, coherente con el mercado ecuatoriano. Un LMS independiente con el alcance de un producto de EduLínea requiere unas 2\,400 horas (por ejemplo, un equipo de tres personas durante cinco meses), es decir, $C_{\text{prod}} = 36\,000$~USD. Para el escenario base:
+\begin{itemize}[leftmargin=*,nosep]
+\item $C_{\text{org}}$ = 200 h (3\,000 USD): capacitación en LPS, FeatureIDE y definición del proceso de derivación.
+\item $C_{\text{cab}}$ = 3\,600 h (54\,000 USD): 1,5 veces un producto, por el esfuerzo extra de diseñar para la variabilidad.
+\item $C_{\text{unique}}$ = 15\,\% de $C_{\text{prod}}$ (5\,400 USD) por producto.
+\item $C_{\text{reuse}}$ = 10\,\% de $C_{\text{prod}}$ (3\,600 USD) por producto.
+\end{itemize}
+
+\subsection{Resultados}
+
+Con estos valores, $n^{*} = 57\,000 / (36\,000 - 9\,000) = 2{,}11$: la LPS se paga a partir del \textbf{tercer producto}, en línea con lo que reporta la literatura \cite{pohl2005}. La Tabla~\ref{tab:roi} muestra el costo acumulado y el ROI, y la Fig.~\ref{fig:roi} los compara gráficamente. Con los cuatro productos del portafolio, la LPS ahorra 51\,000 USD (35\,\% del costo sin LPS) y alcanza un ROI de 89\,\%.
+
+\begin{table}[!t]
+\centering
+\caption{Costo acumulado y ROI, escenario base (USD)}
+\label{tab:roi}
+\footnotesize
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+$n$ & \textbf{Sin LPS} & \textbf{Con LPS} & \textbf{Ahorro} & \textbf{ROI} \\
+\midrule
+1 & 36\,000 & 66\,000 & $-$30\,000 & $-$53\,\% \\
+2 & 72\,000 & 75\,000 & $-$3\,000 & $-$5\,\% \\
+3 & 108\,000 & 84\,000 & 24\,000 & 42\,\% \\
+4 & 144\,000 & 93\,000 & 51\,000 & 89\,\% \\
+5 & 180\,000 & 102\,000 & 78\,000 & 137\,\% \\
+6 & 216\,000 & 111\,000 & 105\,000 & 184\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figuras/roi.pdf}
+\caption{Costo acumulado con y sin LPS. Las líneas punteadas muestran los escenarios pesimista y optimista.}
+\label{fig:roi}
+\end{figure}
+
+\subsection{Análisis de sensibilidad}
+
+Como las estimaciones son inciertas, se evaluaron dos escenarios adicionales (Tabla~\ref{tab:sens}). En el pesimista, los activos comunes cuestan 4\,300 h, la organización 300 h y cada producto requiere 25\,\% de desarrollo exclusivo y 12\,\% de reutilización: el equilibrio se desplaza a $n^{*} = 3{,}04$, y la inversión se recupera recién con el cuarto producto. En el optimista, el equilibrio llega con el segundo producto. Incluso en el escenario pesimista, el portafolio previsto de cuatro productos justifica la inversión, aunque con un margen estrecho (ROI de 31\,\%). La conclusión es que la LPS es rentable si se compromete a construir al menos cuatro productos.
+
+\begin{table}[!t]
+\centering
+\caption{Sensibilidad del punto de equilibrio}
+\label{tab:sens}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Escenario} & $C_{\text{org}}+C_{\text{cab}}$ & \textbf{Por producto} & $n^{*}$ & \textbf{ROI ($n{=}4$)} \\
+\midrule
+Pesimista & 69\,000 & 13\,320 & 3,04 & 31\,\% \\
+Base & 57\,000 & 9\,000 & 2,11 & 89\,\% \\
+Optimista & 50\,250 & 6\,480 & 1,70 & 135\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discusión}
+
+\textbf{Granularidad del modelo.} Un modelo de 54 características es manejable en FeatureIDE y suficiente para diferenciar los cuatro productos. Al principio se consideró modelar variantes más finas, como formatos de video o tipos de pregunta de cuestionario, pero se descartaron: no generan diferencias arquitectónicas y harían crecer el árbol sin aportar decisiones de negocio. Se siguió el criterio de que una característica debe existir solo si algún cliente pagaría por tenerla o por no tenerla.
+
+\textbf{Restricciones de negocio frente a restricciones técnicas.} C1, C2, C3, C7 y C8 son dependencias técnicas. En cambio, C4, C5 y C6 reflejan decisiones del modelo de negocio de EduLínea: podrían cambiar si, por ejemplo, se decidiera ofrecer la venta de cursos también \emph{on-premise}. Separar ambos tipos facilita la evolución de la línea, porque las restricciones de negocio deben revisarse en cada planificación de producto.
+
+\textbf{Amenazas a la validez.} Las estimaciones del análisis económico se basan en supuestos del equipo y no en datos históricos de proyectos LMS. Para mitigarlo se presentó un análisis de sensibilidad, que muestra que la conclusión se mantiene en los tres escenarios. Además, el análisis C/V se hizo desde la perspectiva de usuarios de LMS y no con entrevistas a clientes reales de cada segmento. Validar el modelo con representantes de colegios y empresas es el siguiente paso natural.
+
+\textbf{Evolución de la línea.} La arquitectura por eventos permite agregar nuevos puntos de variación, como un módulo de evaluación con supervisión remota, sin modificar el núcleo. Para ello basta con un nuevo contenedor suscrito al broker y una nueva rama del modelo de características.
+
+\section{Conclusiones}
+
+Se diseñó la LPS EduLínea para el dominio de plataformas de aprendizaje, con cuatro productos dirigidos a colegios, universidades, academias en línea y empresas. El análisis C/V identificó 10 características comunes y 14 puntos de variación, que se formalizaron en un modelo FODA de 54 características y 8 restricciones transversales. El análisis automático confirmó que el modelo no tiene \emph{dead features} ni \emph{false-optional features}, y que las restricciones eliminan el 93,9\,\% de combinaciones que serían productos inviables.
+
+La arquitectura de referencia acomoda los 14 puntos de variación combinando patrones de diseño, inyección de dependencias condicional, \emph{feature toggles} y perfiles de despliegue, cada uno con un tiempo de ligadura justificado. El \emph{configuration knowledge} deja trazado el camino desde un archivo \texttt{.config} hasta los artefactos concretos de cada producto. Por último, el análisis económico sitúa el punto de equilibrio entre el segundo y el cuarto producto, según el escenario, lo que justifica la inversión para el portafolio planteado.
+
+Como trabajo futuro se propone automatizar la derivación de productos a partir de los archivos \texttt{.config} e incorporar atributos de calidad (costo, rendimiento) al modelo de características para optimizar configuraciones.
+
+\begin{thebibliography}{10}
+\footnotesize
+\bibitem{clements2002} P. Clements and L. Northrop, \emph{Software Product Lines: Practices and Patterns}. Boston, MA, USA: Addison-Wesley, 2002.
+\bibitem{pohl2005} K. Pohl, G. Böckle, and F. van der Linden, \emph{Software Product Line Engineering: Foundations, Principles, and Techniques}. Berlin, Germany: Springer, 2005.
+\bibitem{kang1990} K. C. Kang, S. G. Cohen, J. A. Hess, W. E. Novak, and A. S. Peterson, ``Feature-Oriented Domain Analysis (FODA) feasibility study,'' Softw. Eng. Inst., Carnegie Mellon Univ., Pittsburgh, PA, USA, Tech. Rep. CMU/SEI-90-TR-21, 1990.
+\bibitem{benavides2010} D. Benavides, S. Segura, and A. Ruiz-Cortés, ``Automated analysis of feature models 20 years later: A literature review,'' \emph{Inf. Syst.}, vol. 35, no. 6, pp. 615--636, 2010.
+\bibitem{thum2014} T. Thüm, C. Kästner, F. Benduhn, J. Meinicke, G. Saake, and T. Leich, ``FeatureIDE: An extensible framework for feature-oriented software development,'' \emph{Sci. Comput. Program.}, vol. 79, pp. 70--85, 2014.
+\bibitem{brown2018} S. Brown, \emph{The C4 Model for Visualising Software Architecture}. Leanpub, 2018.
+\bibitem{czarnecki2000} K. Czarnecki and U. W. Eisenecker, \emph{Generative Programming: Methods, Tools, and Applications}. Boston, MA, USA: Addison-Wesley, 2000.
+\bibitem{gamma1994} E. Gamma, R. Helm, R. Johnson, and J. Vlissides, \emph{Design Patterns: Elements of Reusable Object-Oriented Software}. Reading, MA, USA: Addison-Wesley, 1994.
+\bibitem{bockle2004} G. Böckle, P. Clements, J. D. McGregor, D. Muthig, and K. Schmid, ``Calculating ROI for software product lines,'' \emph{IEEE Softw.}, vol. 21, no. 3, pp. 23--31, 2004.
+\bibitem{apel2013} S. Apel, D. Batory, C. Kästner, and G. Saake, \emph{Feature-Oriented Software Product Lines: Concepts and Implementation}. Berlin, Germany: Springer, 2013.
+\end{thebibliography}

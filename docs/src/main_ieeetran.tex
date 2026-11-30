@@ -1,0 +1,34 @@
+% Versión con la clase oficial IEEEtran (compilar en Overleaf con la plantilla
+% "IEEE Conference Template", que ya incluye IEEEtran.cls). Usa el mismo body.tex.
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{graphicx,booktabs,tabularx,amsmath,enumitem,cite}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings,xcolor,array}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\lstset{basicstyle=\ttfamily\scriptsize,columns=fullflexible,keepspaces=true,frame=single,framerule=0.4pt,rulecolor=\color{gray},backgroundcolor=\color[gray]{0.97},keywordstyle=\bfseries,commentstyle=\itshape\color{gray},xleftmargin=2pt,xrightmargin=2pt,aboveskip=4pt,belowskip=4pt,upquote=true,showstringspaces=false,literate={ó}{{\'o}}1 {á}{{\'a}}1}
+\renewcommand{\thetable}{\Roman{table}}
+\addto\captionsspanish{\renewcommand{\tablename}{TABLA}\renewcommand{\figurename}{Fig.}}
+\graphicspath{{../}{./}}
+\begin{document}
+\title{Diseño de una Línea de Productos de Software\\para Plataformas Educativas: EduLínea}
+\author{
+\IEEEauthorblockN{Mateo Sebastián Rocha Pupiales}
+\IEEEauthorblockA{Carrera de Software, FICA\\Universidad Técnica del Norte\\Ibarra, Ecuador\\[correo]@utn.edu.ec}
+\and
+\IEEEauthorblockN{[Integrante 2]}
+\IEEEauthorblockA{Carrera de Software, FICA\\Universidad Técnica del Norte\\Ibarra, Ecuador}
+\and
+\IEEEauthorblockN{[Integrante 3]}
+\IEEEauthorblockA{Carrera de Software, FICA\\Universidad Técnica del Norte\\Ibarra, Ecuador}}
+\maketitle
+\begin{abstract}
+Este artículo presenta el diseño de EduLínea, una línea de productos de software (LPS) para plataformas de aprendizaje (LMS) orientada a colegios, universidades, academias en línea y empresas. Se identificaron 10 características comunes y 14 puntos de variación, formalizados en un modelo FODA de 54 características y 8 restricciones transversales construido en FeatureIDE. Se propone una arquitectura de referencia C4 de nivel 2, se derivan tres configuraciones válidas, se documenta el configuration knowledge y se estima un punto de equilibrio de 2,11 productos.
+\end{abstract}
+\begin{IEEEkeywords}
+líneas de productos de software, modelo de características, FODA, FeatureIDE, arquitectura de referencia, LMS
+\end{IEEEkeywords}
+\input{body}
+\end{document}

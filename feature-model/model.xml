@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<featureModel>
+	<properties/>
+	<struct>
+		<and abstract="true" mandatory="true" name="EduLinea">
+			<description>Linea de productos de plataformas de aprendizaje (LMS)</description>
+			<and abstract="true" mandatory="true" name="Usuarios">
+				<description>Gestion de identidades</description>
+				<or abstract="true" mandatory="true" name="Autenticacion">
+					<description>Mecanismos de inicio de sesion</description>
+					<feature name="CredencialesLocales">
+						<description>Usuario y contrasena propios</description>
+					</feature>
+					<feature name="SSO">
+						<description>Inicio de sesion institucional (LDAP/SAML/OIDC)</description>
+					</feature>
+					<feature name="LoginSocial">
+						<description>Google / Microsoft personal</description>
+					</feature>
+				</or>
+				<feature mandatory="true" name="Roles">
+					<description>Roles y permisos (RBAC)</description>
+				</feature>
+			</and>
+			<and abstract="true" mandatory="true" name="Cursos">
+				<description>Gestion academica de cursos</description>
+				<feature mandatory="true" name="Matricula">
+					<description>Inscripcion de estudiantes en cursos</description>
+				</feature>
+				<or abstract="true" mandatory="true" name="Contenidos">
+					<description>Tipos de recurso de aprendizaje</description>
+					<feature name="Documentos"/>
+					<feature name="Video"/>
+					<feature name="SCORM">
+						<description>Paquetes SCORM 1.2/2004</description>
+					</feature>
+				</or>
+			</and>
+			<or abstract="true" mandatory="true" name="Evaluacion">
+				<description>Instrumentos de evaluacion</description>
+				<feature name="Cuestionarios">
+					<description>Calificacion automatica</description>
+				</feature>
+				<feature name="Tareas">
+					<description>Entrega de archivos</description>
+				</feature>
+				<feature name="Rubricas">
+					<description>Evaluacion por criterios</description>
+				</feature>
+			</or>
+			<feature mandatory="true" name="Calificaciones">
+				<description>Libro de calificaciones</description>
+			</feature>
+			<and abstract="true" mandatory="true" name="Comunicacion">
+				<description>Comunicacion entre actores</description>
+				<or abstract="true" mandatory="true" name="Notificaciones">
+					<description>Canales de notificacion</description>
+					<feature name="Email"/>
+					<feature name="Push">
+						<description>Notificacion movil</description>
+					</feature>
+					<feature name="SMS"/>
+				</or>
+				<feature name="Foros"/>
+				<feature name="Mensajeria">
+					<description>Mensajes directos</description>
+				</feature>
+			</and>
+			<and abstract="true" mandatory="true" name="Reportes">
+				<description>Reportes y analitica</description>
+				<feature mandatory="true" name="ReportesBasicos">
+					<description>Avance y notas por curso</description>
+				</feature>
+				<feature name="Analitica">
+					<description>Learning analytics y tableros</description>
+				</feature>
+			</and>
+			<or abstract="true" name="Seguimiento">
+				<description>Seguimiento academico (educacion escolar)</description>
+				<feature name="ControlAsistencia"/>
+				<feature name="PortalPadres">
+					<description>Acceso de representantes</description>
+				</feature>
+			</or>
+			<or abstract="true" name="Gamificacion">
+				<description>Elementos de juego</description>
+				<feature name="Insignias"/>
+				<feature name="Ranking">
+					<description>Puntos y tabla de posiciones</description>
+				</feature>
+			</or>
+			<alt abstract="true" name="ClasesEnVivo">
+				<description>Videoconferencia integrada</description>
+				<feature name="Zoom"/>
+				<feature name="GoogleMeet"/>
+				<feature name="Jitsi">
+					<description>Servidor propio</description>
+				</feature>
+			</alt>
+			<alt abstract="true" name="Certificados">
+				<description>Emision de certificados</description>
+				<feature name="CertificadoPDF"/>
+				<feature name="CertificadoVerificable">
+					<description>PDF con QR y validacion publica</description>
+				</feature>
+			</alt>
+			<and abstract="true" name="Monetizacion">
+				<description>Venta de cursos</description>
+				<or abstract="true" mandatory="true" name="PasarelaPago">
+					<description>Pasarelas de pago</description>
+					<feature name="PayPhone">
+						<description>Pasarela local Ecuador</description>
+					</feature>
+					<feature name="PayPal"/>
+				</or>
+				<feature name="Suscripciones"/>
+				<feature name="Cupones"/>
+			</and>
+			<or abstract="true" name="Integraciones">
+				<description>Integracion con sistemas externos</description>
+				<feature name="IntegracionSIS">
+					<description>Sistema academico institucional</description>
+				</feature>
+				<feature name="IntegracionRRHH">
+					<description>Sistema de talento humano</description>
+				</feature>
+			</or>
+			<feature name="AppMovil">
+				<description>Aplicacion movil (Android/iOS)</description>
+			</feature>
+			<alt abstract="true" mandatory="true" name="Despliegue">
+				<description>Modelo de despliegue</description>
+				<feature name="CloudSaaS">
+					<description>Multi-tenant en la nube</description>
+				</feature>
+				<feature name="OnPremise">
+					<description>Instalado en la institucion</description>
+				</feature>
+			</alt>
+		</and>
+	</struct>
+	<constraints>
+		<rule>
+			<imp><var>PortalPadres</var><var>ControlAsistencia</var></imp>
+		</rule>
+		<rule>
+			<imp><var>IntegracionSIS</var><var>SSO</var></imp>
+		</rule>
+		<rule>
+			<imp><var>IntegracionRRHH</var><var>SSO</var></imp>
+		</rule>
+		<rule>
+			<imp><var>Monetizacion</var><var>CredencialesLocales</var></imp>
+		</rule>
+		<rule>
+			<imp><var>OnPremise</var><not><var>Monetizacion</var></not></imp>
+		</rule>
+		<rule>
+			<imp><var>CertificadoVerificable</var><var>CloudSaaS</var></imp>
+		</rule>
+		<rule>
+			<eq><var>Push</var><var>AppMovil</var></eq>
+		</rule>
+		<rule>
+			<imp><var>Ranking</var><var>Cuestionarios</var></imp>
+		</rule>
+	</constraints>
+</featureModel>

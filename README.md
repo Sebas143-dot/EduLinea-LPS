@@ -51,6 +51,5 @@ python feature-model/analisis/analizar_modelo.py feature-model/model.xml 2>/dev/
 
 ## Integrantes
 
-- Mateo Sebastián Rocha Pupiales
-- [Integrante 2]
-- [Integrante 3]
+- Mateo Sebastián Rocha Pupiales (@Sebas143-dot)
+- Carlos Daniel Puentestar Chamorro (@cdp122)
